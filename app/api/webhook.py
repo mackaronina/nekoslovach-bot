@@ -25,6 +25,6 @@ async def read_root() -> HTMLResponse:
 @router.get('/ping')
 async def ping_database() -> HTMLResponse:
     if await ping_db():
-        return HTMLResponse(content='The database is working')
+        return HTMLResponse(content='The database is working', status_code=200)
     else:
-        return HTMLResponse(content='The database is not working')
+        return HTMLResponse(content='The database is not working', status_code=500)

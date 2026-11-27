@@ -13,12 +13,13 @@ class ConfigBase(BaseSettings):
                                       case_sensitive=False)
 
 
-class OpenaiSettings(ConfigBase):
-    model_config = SettingsConfigDict(env_prefix='OPENAI_')
-    TOKEN: SecretStr
-    URL: str = 'https://api.groq.com/openai/v1'
-    TEMPERATURE: float = 1.2
-    MODEL_NAME: str = 'meta-llama/llama-4-scout-17b-16e-instruct'
+class CloudflareSettings(ConfigBase):
+    model_config = SettingsConfigDict(env_prefix='CLOUDFLARE_')
+    API_KEY: SecretStr
+    ACCOUNT_ID: str
+    MODEL_NAME: str = '@cf/meta/llama-4-scout-17b-16e-instruct'
+    MODEL_TEMPERATURE: float = 1.2
+    REQUEST_TIMEOUT_SECONDS: int = 30
 
 
 class PostgresSettings(ConfigBase):
@@ -64,7 +65,7 @@ class Settings(ConfigBase):
     USE_SQLITE: bool = False
     SQLITE_URL: str = 'sqlite+aiosqlite:///db.sqlite3'
     POSTGRES: PostgresSettings = Field(default_factory=PostgresSettings)
-    OPENAI: OpenaiSettings = Field(default_factory=OpenaiSettings)
+    CLOUDFLARE: CloudflareSettings = Field(default_factory=CloudflareSettings)
 
 
 SETTINGS = Settings()

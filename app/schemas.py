@@ -31,12 +31,12 @@ class PollDict(TypedDict):
 
 class PollModel(BaseModel):
     question: str = Field(min_length=1, max_length=255)
-    options: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(min_length=2, max_length=2)
+    answers: list[Annotated[str, Field(min_length=1, max_length=100)]] = Field(min_length=2, max_length=2)
 
     def as_dict(self) -> PollDict:
         return {
             'question': html.escape(self.question),
-            'options': [InputPollOption(text=html.escape(self.options[0])),
-                        InputPollOption(text=html.escape(self.options[1]))],
+            'options': [InputPollOption(text=html.escape(self.answers[0])),
+                        InputPollOption(text=html.escape(self.answers[1]))],
             'is_anonymous': True,
         }

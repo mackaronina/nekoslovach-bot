@@ -1,50 +1,51 @@
 import logging
 
-from openai import AsyncOpenAI
+from aiohttp import ClientSession, ClientTimeout
+from pydantic import BaseModel
 
 from app.config import SETTINGS
 from app.prompts import SYSTEM_PROMPT
 
 
-async def chat_completion_img(ai_client: AsyncOpenAI, prompt: str, base64_image: str,
-                              response_format: str = 'json_object') -> str:
+async def send_chat_completion_request(json_model: type[BaseModel], prompt: str,
+                                       base64_image: str | None = None) -> BaseModel:
     logging.info(f'Sending prompt: {prompt}')
-    chat_completion = await ai_client.chat.completions.create(
-        messages=[
-            {'role': 'system',
-             'content': SYSTEM_PROMPT},
-            {'role': 'user',
-             'content': [
-                 {
-                     'type': 'text',
-                     'text': prompt
-                 },
-                 {
-                     'type': 'image_url',
-                     'image_url': {
-                         'url': f'data:image/jpg;base64,{base64_image}'
-                     }
-                 }
-             ]}
+    link = f'https://api.cloudflare.com/client/v4/accounts/{SETTINGS.CLOUDFLARE.ACCOUNT_ID}/ai/run/{SETTINGS.CLOUDFLARE.MODEL_NAME}'
+    headers = {
+        'Authorization': f'Bearer {SETTINGS.CLOUDFLARE.API_KEY.get_secret_value()}'
+    }
+    if base64_image is None:
+        content = prompt
+    else:
+        content = [
+            {
+                'type': 'text',
+                'text': prompt
+            },
+            {
+                'type': 'image_url',
+                'image_url': {
+                    'url': f'data:image/jpg;base64,{base64_image}'
+                }
+            }
+        ]
+    data = {
+        'messages': [
+            {
+                'role': 'system',
+                'content': SYSTEM_PROMPT
+            },
+            {
+                'role': 'user',
+                'content': content
+            }
         ],
-        response_format={'type': response_format},
-        model=SETTINGS.OPENAI.MODEL_NAME,
-        temperature=SETTINGS.OPENAI.TEMPERATURE
-    )
-    return chat_completion.choices[0].message.content
-
-
-async def chat_completion_text(ai_client: AsyncOpenAI, prompt: str, response_format: str = 'json_object') -> str:
-    logging.info(f'Sending prompt: {prompt}')
-    chat_completion = await ai_client.chat.completions.create(
-        messages=[
-            {'role': 'system',
-             'content': SYSTEM_PROMPT},
-            {'role': 'user',
-             'content': prompt}
-        ],
-        response_format={'type': response_format},
-        model=SETTINGS.OPENAI.MODEL_NAME,
-        temperature=SETTINGS.OPENAI.TEMPERATURE
-    )
-    return chat_completion.choices[0].message.content
+        'temperature': SETTINGS.CLOUDFLARE.MODEL_TEMPERATURE,
+        'guided_json': json_model.model_json_schema(),
+        'response_format': {'type': 'json_object'},
+    }
+    async with ClientSession() as session:
+        resp = await session.post(link, json=data, headers=headers,
+                                  timeout=ClientTimeout(total=SETTINGS.CLOUDFLARE.REQUEST_TIMEOUT_SECONDS))
+        json = await resp.json()
+        return json_model.model_validate(json['result']['response'])

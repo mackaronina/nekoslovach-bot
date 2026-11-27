@@ -1,6 +1,5 @@
 from aiogram import Router, F
 from aiogram.types import Message
-from openai import AsyncOpenAI
 
 from app.keyboards.posting import keyboard_post_to_channel
 from app.middlewares.check_ban import CheckBanMiddleware
@@ -15,24 +14,24 @@ router.message.middleware(CheckBanMiddleware())
 
 
 @router.message(F.photo, F.caption)
-async def msg_photo_and_caption(message: Message, ai_client: AsyncOpenAI) -> None:
-    new_text = await generate_new_from_img_and_title(ai_client, message)
+async def msg_photo_and_caption(message: Message) -> None:
+    new_text = await generate_new_from_img_and_title(message)
     await message.answer_photo(message.photo[-1].file_id, caption=new_text, reply_markup=keyboard_post_to_channel())
-    poll = await generate_poll(ai_client, new_text)
+    poll = await generate_poll(new_text)
     await message.answer_poll(**poll, reply_markup=keyboard_post_to_channel())
 
 
 @router.message(F.photo)
-async def msg_photo(message: Message, ai_client: AsyncOpenAI) -> None:
-    new_text = await generate_new_from_img(ai_client, message)
+async def msg_photo(message: Message) -> None:
+    new_text = await generate_new_from_img(message)
     await message.answer_photo(message.photo[-1].file_id, caption=new_text, reply_markup=keyboard_post_to_channel())
-    poll = await generate_poll(ai_client, new_text)
+    poll = await generate_poll(new_text)
     await message.answer_poll(**poll, reply_markup=keyboard_post_to_channel())
 
 
 @router.message(F.text | F.caption)
-async def msg_text(message: Message, ai_client: AsyncOpenAI) -> None:
-    new_text = await generate_new_from_title(ai_client, message)
+async def msg_text(message: Message) -> None:
+    new_text = await generate_new_from_title(message)
     await message.answer(new_text, reply_markup=keyboard_post_to_channel())
-    poll = await generate_poll(ai_client, new_text)
+    poll = await generate_poll(new_text)
     await message.answer_poll(**poll, reply_markup=keyboard_post_to_channel())

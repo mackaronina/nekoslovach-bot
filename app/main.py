@@ -7,7 +7,6 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
-from openai import AsyncOpenAI
 
 from app.api import webhook
 from app.config import SETTINGS
@@ -17,8 +16,6 @@ from app.utils.jobs import job_post_news
 
 
 async def main() -> None:
-    ai_client = AsyncOpenAI(base_url=SETTINGS.OPENAI.URL, api_key=SETTINGS.OPENAI.TOKEN.get_secret_value())
-
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 
     bot = Bot(token=SETTINGS.BOT_TOKEN.get_secret_value(),
@@ -26,7 +23,6 @@ async def main() -> None:
     dp = Dispatcher()
     dp['comment_ids'] = {}
     dp['post_texts'] = {}
-    dp['ai_client'] = ai_client
     dp.include_routers(callbacks.router, commands.router, errors.router, private_messages.router,
                        comments_messages.router)
 
@@ -38,7 +34,7 @@ async def main() -> None:
 
     scheduler = AsyncIOScheduler(timezone=SETTINGS.TIME_ZONE)
     if SETTINGS.AUTO_POSTING:
-        scheduler.add_job(job_post_news, 'interval', (bot, ai_client), hours=SETTINGS.POST_INTERVAL_HOURS)
+        scheduler.add_job(job_post_news, 'interval', (bot,), hours=SETTINGS.POST_INTERVAL_HOURS)
     scheduler.start()
 
     await create_tables()

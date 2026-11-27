@@ -15,15 +15,15 @@ https://t.me/nekoslovach
 * Sending posts from users to admins for review before posting. Possibility for admins to ban a user
 * Automatic posting to the channel every N hours. The topic of the news and the poll are selected randomly from the list
   of hashtags
-* Generating responses to comments in a channel. Unfortunately, the bot cannot support a meaningful dialogue
+* Generating responses to comments in a channel. Unfortunately, the bot cannot support a meaningful dialogue yet
 
 ### Used technology
 
 * Python 3.12
 * Aiogram 3.x (Telegram Bot framework)
 * Docker (containerization)
-* OpenAI API (to access LLM models)
-* FastAPI (web server for webhook)
+* [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) (API for accessing AI models. Has a free plan)
+* FastAPI (Web server for webhook)
 * PostgreSQL (Relational database)
 * SQLAlchemy 2.x (Object–relational mapper (ORM) for database interactions)
 
