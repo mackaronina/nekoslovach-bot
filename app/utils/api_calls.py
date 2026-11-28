@@ -44,8 +44,14 @@ async def send_chat_completion_request(json_model: type[BaseModel], prompt: str,
         'guided_json': json_model.model_json_schema(),
         'response_format': {'type': 'json_object'},
     }
-    async with ClientSession() as session:
-        resp = await session.post(link, json=data, headers=headers,
-                                  timeout=ClientTimeout(total=SETTINGS.CLOUDFLARE.REQUEST_TIMEOUT_SECONDS))
-        json = await resp.json()
-        return json_model.model_validate(json['result']['response'])
+    exc_to_raise = None
+    for retry in range(3):
+        try:
+            async with ClientSession() as session:
+                resp = await session.post(link, json=data, headers=headers,
+                                          timeout=ClientTimeout(total=SETTINGS.CLOUDFLARE.REQUEST_TIMEOUT_SECONDS))
+                json = await resp.json()
+                return json_model.model_validate(json['result']['response'])
+        except Exception as e:
+            exc_to_raise = e
+    raise exc_to_raise
