@@ -16,6 +16,16 @@ class UserDAO:
 
     @classmethod
     @connection
+    async def update_info(cls, user_id: int, user_name: str, session: AsyncSession) -> None:
+        user = await session.get(User, user_id)
+        if user is None:
+            user = User(id=user_id, name=user_name)
+            session.add(user)
+        else:
+            user.name = user_name
+
+    @classmethod
+    @connection
     async def unban(cls, user_id: int, session: AsyncSession) -> None:
         user = await session.get(User, user_id)
         if user is not None:

@@ -13,15 +13,18 @@ security = HTTPBasic(auto_error=False)
 class UserAdmin(ModelView, model=User):
     column_list = [
         User.id,
+        User.name,
         User.is_banned,
         User.created_at,
         User.updated_at
     ]
     column_searchable_list = [
-        User.id
+        User.id,
+        User.name
     ]
     column_sortable_list = [
         User.id,
+        User.name,
         User.is_banned,
         User.created_at,
         User.updated_at
