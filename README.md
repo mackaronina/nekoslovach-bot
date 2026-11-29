@@ -16,6 +16,7 @@ https://t.me/nekoslovach
 * Automatic posting to the channel every N hours. The topic of the news and the poll are selected randomly from the list
   of hashtags
 * Generating responses to comments in a channel. Unfortunately, the bot cannot support a meaningful dialogue yet
+* Admin panel for database management
 
 ### Used technology
 
@@ -35,5 +36,8 @@ https://t.me/nekoslovach
 * Edit file `prompts.py` and fill it with your data. This file contains templates of all prompts that are sent via the
   OpenAI API
 * Run docker container with commands:  
-  `docker build -t <image_name> .`  
-  `docker run <image_name>`
+  `docker build -t image .`  
+  `docker run -p 80:8000 image`
+
+Replace 8000 with your port if you are using a different port. After this, the admin panel will be available
+at http://localhost:8000/admin

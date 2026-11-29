@@ -53,8 +53,10 @@ class Settings(ConfigBase):
     ]
     WEBHOOK_DOMAIN: str
     HOST: str = '0.0.0.0'
-    PORT: int = 8000
+    PORT: int = 80
     ADMIN_CHAT_ID: int
+    ADMIN_USERNAME: str = 'admin'
+    ADMIN_PASSWORD: SecretStr = 'admin'
     CHANNEL_CHAT_ID: int
     COMMENTS_CHAT_ID: int
     TIME_ZONE: str = 'UTC'
