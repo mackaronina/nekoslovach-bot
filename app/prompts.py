@@ -1,6 +1,3 @@
-import json
-
-from app.schemas import NewModel, PollModel, CommentModel
 from app.utils.text import escape_brackets
 
 # Prompt that's added to each request. Describe in it as many details as possible about your news channel and the
@@ -22,14 +19,10 @@ SYSTEM_PROMPT = 'Некославия это крайне развитая ст�
 # The part of the prompt that allows to get a response in JSON format
 NEW_SCHEMA_DESCRIPTION = f'Твой ответ должен быть в формате JSON с такими полями: заголовок новости, текст новости, \
 список тегов новости. Новость должна иметь от 1 до 3 тегов. Каждый тег должен начинаться с символа #. Избегай \
-использования тегов состоящих из нескольких слов. Избегай очевидных тегов по типу #некославия или #некокинг. JSON \
-должен соответствовать этой схеме: {json.dumps(NewModel.model_json_schema(), ensure_ascii=False)}. Не копируй эту \
-схему в ответе'
+использования тегов состоящих из нескольких слов. Избегай очевидных тегов по типу #некославия или #некокинг'
 POLL_SCHEMA_DESCRIPTION = f'Твой ответ должен быть в формате JSON с такими полями: вопрос опроса, список из двух \
-вариантов ответа. JSON должен соответствовать этой схеме: {json.dumps(PollModel.model_json_schema())}. Не копируй эту \
-схему в ответе'
-COMMENT_SCHEMA_DESCRIPTION = f'Твой ответ должен быть в формате JSON с такими полями: текст ответа. JSON должен \
-соответствовать этой схеме: {json.dumps(CommentModel.model_json_schema())}. Не копируй эту схему в ответе'
+вариантов ответа'
+COMMENT_SCHEMA_DESCRIPTION = f'Твой ответ должен быть в формате JSON с такими полями: текст ответа'
 
 # Prompt for generating news from image. Must take parameters {date}.
 # The link to the image will be added to the prompt automatically

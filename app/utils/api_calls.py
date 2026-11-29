@@ -41,8 +41,14 @@ async def send_chat_completion_request(json_model: type[BaseModel], prompt: str,
             }
         ],
         'temperature': SETTINGS.CLOUDFLARE.MODEL_TEMPERATURE,
-        'guided_json': json_model.model_json_schema(),
-        'response_format': {'type': 'json_object'},
+        'response_format': {
+            'type': 'json_schema',
+            'json_schema': {
+                'name': json_model.__name__,
+                'schema': json_model.model_json_schema(),
+                'strict': True
+            }
+        },
     }
     exc_to_raise = None
     for retry in range(3):
@@ -51,7 +57,12 @@ async def send_chat_completion_request(json_model: type[BaseModel], prompt: str,
                 resp = await session.post(link, json=data, headers=headers,
                                           timeout=ClientTimeout(total=SETTINGS.CLOUDFLARE.REQUEST_TIMEOUT_SECONDS))
                 json = await resp.json()
-                return json_model.model_validate(json['result']['response'])
+                if 'response' in json['result']:
+                    content = json['result']['response']
+                    return json_model.model_validate(content)
+                else:
+                    content = json['result']['choices'][0]['message']['content']
+                    return json_model.model_validate_json(content)
         except Exception as e:
             exc_to_raise = e
     raise exc_to_raise
