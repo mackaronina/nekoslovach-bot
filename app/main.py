@@ -38,8 +38,8 @@ async def main() -> None:
         scheduler.add_job(job_post_news, 'interval', (bot,), hours=SETTINGS.POST_INTERVAL_HOURS)
     scheduler.start()
 
-    setup_admin(app)
     await create_tables()
+    setup_admin(app)
 
     await bot.delete_webhook()
     logging.info('Bot started')
