@@ -40,4 +40,4 @@ https://t.me/nekoslovach
   `docker run -p 8080:80 image`
 
 Replace 8080 with your port if you are using a different port. After this, the admin panel will be available
-at http://localhost:8000/admin
+at http://localhost:8080/admin
